@@ -1,6 +1,6 @@
 # Credits for the pictures
 
-The pictures of Phlow in this folder show records whose artists or labels published them under a Creative Commons licence at the Internet Archive. The covers appear inside screenshots, scaled and partly dimmed or covered by the app. The licence is the one stated on each record's page. The pictures in this folder may be shared under CC BY-SA 4.0.
+The pictures of Phlow in this folder show records whose artists or labels published them under a Creative Commons licence at the Internet Archive. The covers appear inside screenshots and short silent recordings, scaled and partly dimmed or covered by the app. The licence is the one stated on each record's page. The pictures in this folder may be shared under CC BY-SA 4.0.
 
 | Record | Artist | Licence |
 |---|---|---|

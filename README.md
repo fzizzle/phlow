@@ -11,7 +11,7 @@ Cover flow, listening views that move with the music, and a library made for loc
 [![GPUI](https://img.shields.io/badge/UI-GPUI_0.3-5b5bd6)](https://github.com/zed-industries/gpui)
 [![Licence: GPL-3.0-or-later](https://img.shields.io/badge/licence-GPL--3.0--or--later-2b7a4b)](LICENSE)
 
-<img src="docs/images/albums.jpg" alt="Phlow's cover flow: the front record in full colour, its neighbours dimmed beside it, and the window lit in the colours of the cover">
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/albums.jpg"><img src="docs/images/cover-flow.webp" alt="Phlow's cover flow in motion: records glide past one by one and then in a quick run, the front one spotlit in full colour, while the window's light takes the colours of its cover"></picture>
 
 </div>
 
@@ -34,8 +34,8 @@ No account, no streaming, and no internet connection needed. If you turn on arti
 
 | | |
 |---|---|
-| <img src="docs/images/still-water.jpg" alt="Still Water: the cover stands on a lake at dusk and is mirrored in it"> **Still Water** stands the cover on a lake, and the day passes with the record. | <img src="docs/images/overtones.jpg" alt="Overtones: coloured lines run from the edges of the cover across the window"> **Overtones** draws the lines and colours of the cover out across the room. |
-| <img src="docs/images/line-by-line.jpg" alt="Line by Line: the cover drawn as rows of ridges that follow the sound"> **Line by Line** draws the cover in lines that rise with the recording. | <img src="docs/images/painted-wall.jpg" alt="Painted Wall: the cover hangs on a wall of broad brush strokes"> **Painted Wall** paints the room in the colours of the record as the song goes on. |
+| <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/still-water.jpg"><img src="docs/images/still-water.webp" alt="Still Water in motion: the cover stands on a lake that mirrors it and ripples, under a low sun"></picture> **Still Water** stands the cover on a lake, and the day passes with the record. | <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/overtones.jpg"><img src="docs/images/overtones.webp" alt="Overtones in motion: coloured lines from the edges of the cover sway across the window"></picture> **Overtones** draws the lines and colours of the cover out across the room. |
+| <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/line-by-line.jpg"><img src="docs/images/line-by-line.webp" alt="Line by Line in motion: the cover drawn as rows of ridges, with a small light travelling along them as the song plays"></picture> **Line by Line** draws the cover in lines that rise with the recording. | <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/images/painted-wall.jpg"><img src="docs/images/painted-wall.webp" alt="Painted Wall in motion: the cover hangs on a wall of broad brush strokes as the light on it slowly shifts"></picture> **Painted Wall** paints the room in the colours of the record as the song goes on. |
 
 ## Songs, artists and the Flat finish
 
