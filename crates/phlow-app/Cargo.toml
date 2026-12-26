@@ -1,0 +1,50 @@
+[package]
+name = "phlow-app"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+autotests = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "phlow"
+path = "src/main.rs"
+
+[dependencies]
+crossbeam-channel.workspace = true
+log = "0.4"
+notify.workspace = true
+notify-debouncer-full.workspace = true
+phlow-audio = { path = "../phlow-audio" }
+phlow-library = { path = "../phlow-library" }
+phlow-theme = { path = "../phlow-theme" }
+phlow-ui = { path = "../phlow-ui" }
+tempfile.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { workspace = true, default-features = false, features = ["async-io", "settings"] }
+futures.workspace = true
+image.workspace = true
+libc.workspace = true
+mpris-server.workspace = true
+phlow-audio = { path = "../phlow-audio", features = ["pipewire"] }
+zbus.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+rtrb.workspace = true
+
+[[test]]
+name = "all"
+
+# Apart: it stands in for calls into the system, for the whole program.
+[[test]]
+name = "dead_server"

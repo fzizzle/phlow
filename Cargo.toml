@@ -1,0 +1,74 @@
+[workspace]
+members = ["crates/*"]
+exclude = ["vendor/gpui_platform_apple", "vendor/gpui_renderer_wgpu"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/fzizzle/phlow"
+
+[workspace.dependencies]
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", features = ["wayland", "x11"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+lofty = "0.26"
+symphonia = "0.6.1"
+pipewire = "0.10.1"
+rtrb = "0.4"
+realfft = "3.5"
+image = "0.25"
+fast_image_resize = "6.2"
+thumbhash = "0.1"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+icu_collator = "2.4"
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+memchr = "2.8"
+rayon = "1.12"
+walkdir = "2"
+notify = "9"
+notify-debouncer-full = "0.8"
+crossbeam-channel = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+percent-encoding = "2.3"
+# Without its default certificates, whose licence is not in deny.toml: the
+# system's are used, through the platform verifier.
+ureq = { version = "3.4", default-features = false, features = ["gzip", "rustls-no-provider", "platform-verifier"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+futures = "0.3"
+libc = "0.2"
+toml = "1.2"
+toml_edit = "0.25"
+palette = "0.7"
+mpris-server = "0.11"
+zbus = "6.7"
+ashpd = "0.14"
+criterion = "0.8"
+tempfile = "3"
+
+[patch.crates-io]
+calloop = { git = "https://github.com/zed-industries/calloop", rev = "3759371fee14c40066d64777e2a36b6ffcc22590" }
+# Phlow's copies of GPUI 0.3.0's renderers. Each README says what is changed.
+gpui_platform_apple = { path = "vendor/gpui_platform_apple" }
+gpui_renderer_wgpu = { path = "vendor/gpui_renderer_wgpu" }
+
+# Backtraces and panics still name file and line. Full debug info made the target
+# folder of the interface alone 31 GB and every relink some 40 s.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+debug = 1
+
+# What packaging/install.sh installs: the release build without its debug info.
+# Crash reports from dist have no function names and must be reproduced with
+# the release profile.
+[profile.dist]
+inherits = "release"
+debug = 0
+strip = "symbols"

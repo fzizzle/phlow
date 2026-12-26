@@ -1,0 +1,26 @@
+[package]
+name = "phlow-scenes"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+autotests = false
+description = "The painted grounds of the listening screen, without GPUI"
+
+[dependencies]
+anyhow = "1"
+phlow-audio = { path = "../phlow-audio" }
+phlow-live = { path = "../phlow-live" }
+
+[dev-dependencies]
+futures.workspace = true
+naga = { version = "=31.0.1", features = ["wgsl-in", "msl-out"] }
+serde_json.workspace = true
+
+[[test]]
+name = "all"
+
+# Apart: a timing, to be run alone.
+[[test]]
+name = "cost"

@@ -1,0 +1,11 @@
+# Flags for every program that is given to somebody: cargo --config packaging/codegen.toml
+#
+# LLVM 23.1 makes broken code of some loops over colours in release builds: its SLP
+# vectoriser uses a value before it is there, and a channel of the picture is then whatever
+# lay on the stack. Line by Line had black ridges for it. Without this pass it paints as fast.
+#
+# A variable RUSTFLAGS replaces this. To see whether a newer compiler can do without it,
+# build in a folder of its own with RUSTC_BOOTSTRAP=1 RUSTFLAGS="-Z verify-llvm-ir": that
+# stops at broken code.
+[build]
+rustflags = ["-C", "no-vectorize-slp"]

@@ -1,0 +1,15 @@
+# Rust
+target/
+
+# Python
+__pycache__/
+*.pyc
+
+# Pictures and results of the checks
+qa/out/
+
+# Editors and systems
+.DS_Store
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,185 @@
+# Lints and tests on Linux and on a Mac. These machines have no graphics card and no screen, so
+# pictures and timings are left to the checks in qa/.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'assets/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'assets/**']
+  workflow_dispatch:
+    inputs:
+      where:
+        description: Which machines (mac-app builds the program for a Mac)
+        type: choice
+        options: [both, linux, mac, mac-app]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}-${{ inputs.where }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: 0
+  # Without debug info: the programs of all tests would not fit on the disk.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_NET_RETRY: 5
+  CARGO_TERM_COLOR: never
+  PHLOW_MUTE: 1
+
+jobs:
+  linux:
+    if: ${{ !inputs.where || inputs.where == 'linux' || inputs.where == 'both' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    # Side by side: neither needs what the other builds.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lints, tests]
+    name: linux ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: rust
+        name: What the build and the tests need
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends \
+            libpipewire-0.3-dev libspa-0.2-dev pipewire pipewire-bin wireplumber libclang-dev \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libfontconfig1-dev \
+            libvulkan1 mesa-vulkan-drivers ffmpeg dbus
+          rustc -V; df -h / | tail -1
+          echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: linux-1-${{ matrix.part }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: linux-1-${{ matrix.part }}-${{ steps.rust.outputs.version }}-
+      - name: Lints
+        if: matrix.part == 'lints'
+        run: cargo clippy --locked --workspace --all-targets --keep-going -- -D warnings
+      - id: built
+        name: Build the tests
+        if: matrix.part == 'tests'
+        run: cargo test --locked --workspace --no-run
+      - name: Tests
+        if: matrix.part == 'tests'
+        run: |
+          set -o pipefail
+          cargo test --locked --workspace --no-fail-fast 2>&1 | tee test.log
+      - name: Summary
+        if: ${{ !cancelled() && matrix.part == 'tests' && steps.built.outcome == 'success' }}
+        run: |
+          awk '/^test result:/ { p += $4; f += $6; i += $8 } / \.\.\. FAILED$/ { print "- `" $2 "`" }
+            /^error(\[|:)/ || /process didn.t exit successfully/ { print "- " $0 }
+            END { print "\n**" p+0 " passed, " f+0 " failed, " i+0 " ignored**" }' test.log | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep only what other crates built
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && steps.built.outcome != 'failure' }}
+        run: rm -rf target/debug/{incremental,examples,phlow*} target/debug/{deps,.fingerprint,build}/*phlow*; du -sh target
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && steps.built.outcome != 'failure' }}
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: linux-1-${{ matrix.part }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+
+  mac:
+    if: ${{ !inputs.where || inputs.where == 'mac' || inputs.where == 'both' }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: rust
+        name: What the tests need
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install --quiet ffmpeg
+          sw_vers; xcrun --sdk macosx --show-sdk-version; rustc -V || rustup toolchain install stable --profile minimal
+          echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: mac-1-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: mac-1-${{ steps.rust.outputs.version }}-
+      - name: Build Phlow
+        run: cargo build --locked -p phlow-app --bin phlow
+      - id: built
+        name: Build the tests
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --workspace --no-run
+      - name: Tests
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        env:
+          # Homebrew's ffmpeg makes no Ogg Vorbis, so that one test is skipped here and runs on Linux.
+          PHLOW_SKIP_FFMPEG: 1
+        run: |
+          set -o pipefail
+          cargo test --locked --workspace --no-fail-fast 2>&1 | tee test.log
+      - name: Summary
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: |
+          awk '/^test result:/ { p += $4; f += $6; i += $8 } / \.\.\. FAILED$/ { print "- `" $2 "`" }
+            /^error(\[|:)/ || /process didn.t exit successfully/ { print "- " $0 }
+            END { print "\n**" p+0 " passed, " f+0 " failed, " i+0 " ignored**" }' test.log | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep only what other crates built
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && steps.built.outcome == 'success' }}
+        run: rm -rf target/debug/{incremental,examples,phlow*} target/debug/{deps,.fingerprint,build}/*phlow*; du -sh target
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' && steps.built.outcome == 'success' }}
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: mac-1-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+
+  # The finished program for an Apple Silicon Mac, to try on one. Only when it is asked for.
+  mac-app:
+    if: inputs.where == 'mac-app'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Phlow
+        run: |
+          rustc -V || rustup toolchain install stable --profile minimal
+          qa/macos.sh --build-only
+      - name: Pack
+        run: |
+          mkdir phlow-macos
+          tar -cf - target/aarch64-apple-darwin/release/phlow "packaging/Phlow Music.command" | tar -xf - -C phlow-macos
+          strip -S phlow-macos/target/aarch64-apple-darwin/release/phlow
+          codesign --force --sign - phlow-macos/target/aarch64-apple-darwin/release/phlow
+          # It must start: a Mac kills a program whose signature is broken.
+          phlow-macos/target/aarch64-apple-darwin/release/phlow --help 2>&1 | tee /dev/stderr | grep -qi usage
+          tar -czf phlow-macos.tar.gz phlow-macos
+          ls -lh phlow-macos.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phlow-macos
+          path: phlow-macos.tar.gz
+          if-no-files-found: error
+          retention-days: 3

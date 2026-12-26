@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Phlow
+GenericName=Music Player
+Comment=Browse and play your music library
+Exec=phlow
+Icon=phlow
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;album;artist;song;
+StartupWMClass=phlow
+SingleMainWindow=true

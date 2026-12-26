@@ -1,0 +1,8 @@
+name: Idea
+description: Something Phlow could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you like to do, and what is in the way today?
+    validations: {required: true}

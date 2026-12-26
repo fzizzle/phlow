@@ -1,0 +1,46 @@
+[package]
+name = "phlow-audio"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+autotests = false
+
+[dependencies]
+symphonia = { workspace = true, default-features = false, features = ["mp3", "flac", "ogg", "vorbis", "aac", "isomp4", "wav", "pcm"] }
+rtrb = { workspace = true }
+realfft = { workspace = true }
+crossbeam-channel = { workspace = true }
+phlow-library = { path = "../phlow-library" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+pipewire = { workspace = true, features = ["v0_3_50"], optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-audio-toolbox = { version = "0.3.2", default-features = false, features = ["std", "AUComponent", "AudioComponent", "AudioOutputUnit", "AudioUnitProperties", "objc2-core-audio-types"] }
+objc2-core-audio-types = { version = "0.3.2", default-features = false, features = ["std", "CoreAudioBaseTypes"] }
+
+[features]
+default = []
+# Native PipeWire output (`PipeWireSink`). Off by default so headless users build without libpipewire.
+pipewire = ["dep:pipewire"]
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[example]]
+name = "tone"
+required-features = ["pipewire"]
+
+[[test]]
+name = "all"
+
+# Apart: it reads the threads of the whole process.
+[[test]]
+name = "engine_idle"
+
+# Apart: it runs a sound server of its own, and needs the feature.
+[[test]]
+name = "pipewire_sink"
+required-features = ["pipewire"]

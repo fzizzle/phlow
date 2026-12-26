@@ -1,0 +1,75 @@
+# Glass: the built-in theme. Palette, colours, motion, cover-flow geometry, shape
+# and fonts are read from this file (and are the same keys any theme file may use).
+# The type scale and the glass recipes (tints, sheens, shadows, rim, room shade) live
+# in src/defaults.rs and are not TOML-configurable yet. surface_raised,
+# surface_overlay and coverflow_floor are derived from the base by `generate`.
+[meta]
+name = "Glass"
+appearance = "dark"
+
+[palette]
+background = "#101419"
+foreground = "#FFFFFF"
+accent = "#C1F5EC"
+
+[colors]
+text_secondary = { color = "#FFFFFF", alpha = 0.72 }
+text_faint = { color = "#FFFFFF", alpha = 0.58 }
+focus_ring = "#C1F5EC"
+hover = { color = "#FFFFFF", alpha = 0.075 }
+pressed = { color = "#FFFFFF", alpha = 0.14 }
+selected = { color = "#FFFFFF", alpha = 0.12 }
+art_missing = "#35434B"
+art_missing_glyph = "#C6CFD1"
+playing = "#FFFFFF"
+playback_fill = { color = "#FFFFFF", alpha = 0.94 }
+playback_track = { color = "#FFFFFF", alpha = 0.24 }
+glass_tint = { color = "#1A1820", alpha = 0.36 }
+glass_rim = { color = "#FFFFFF", alpha = 0.50 }
+room_substrate = "#20202D"
+window_fallback = "#191925"
+
+[motion]
+enabled = true
+[motion.cover_flow]
+stiffness = 400
+damping_ratio = 1.0
+[motion.spatial_fast]
+stiffness = 800
+damping_ratio = 0.9
+[motion.spatial_default]
+stiffness = 500
+damping_ratio = 0.82
+[motion.spatial_slow]
+stiffness = 220
+damping_ratio = 0.8
+[motion.effects]
+stiffness = 1600
+damping_ratio = 1.0
+
+[coverflow]
+step = 0.215
+reach = 0.68
+lift = 0.10
+near_shrink = 0.26
+far_shrink = 0.035
+veil_near = 0.84
+veil_far = 0.03
+veil_max = 0.93
+reflection = 0.26
+[coverflow.compact]
+step = 0.18
+reach = 0.60
+lift = 0.14
+
+[shape]
+player = 18
+player_compact = 16
+group = 13
+button = 11
+cover = 8
+row = 8
+
+[typography]
+display = "Inter Display"
+body = "Inter"

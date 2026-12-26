@@ -1,0 +1,46 @@
+[package]
+name = "phlow-ui"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+autotests = false
+
+[dependencies]
+crossbeam-channel.workspace = true
+futures.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
+fast_image_resize.workspace = true
+libc.workspace = true
+image = { workspace = true, default-features = false }
+phlow-audio = { path = "../phlow-audio" }
+phlow-library = { path = "../phlow-library" }
+phlow-live = { path = "../phlow-live" }
+phlow-scenes = { path = "../phlow-scenes" }
+phlow-theme = { path = "../phlow-theme" }
+serde.workspace = true
+unicode-segmentation.workspace = true
+
+# GPUI uses a no-op text system on macOS without font-kit. Compile the
+# preview's Metal shaders at launch without a separate Metal compiler.
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui_platform = { workspace = true, features = ["runtime_shaders", "font-kit"] }
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSApplication", "NSEvent"] }
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+tempfile.workspace = true
+
+# Draws the pictures of examples/stills.rs with Metal, without a window.
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+gpui_platform = { workspace = true, features = ["test-support"] }
+
+[[test]]
+name = "all"
+
+# Apart: it reads the threads of the whole process.
+[[test]]
+name = "bridge_idle"
